@@ -1,0 +1,28 @@
+name: Concord MCP isolated smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [concord-mcp-evaluation-20261028]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Concord MCP
+        run: npm install -g @concord-ai/concord-mcp
+      - name: Verify CLI and setup in isolated repository
+        run: |
+          set -eux
+          concord --version
+          mkdir -p /tmp/concord-eval
+          cd /tmp/concord-eval
+          git init
+          concord setup --no-global --no-adapters
+          test -d .concord
+          test -f .concord/.gitignore
+          concord adapters status || true
+          echo "Concord setup smoke test completed"
